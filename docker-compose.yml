@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mineops
+      POSTGRES_USER: mineops
+      POSTGRES_PASSWORD: mineops
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mineops -d mineops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./infra/mosquitto/mosquitto.conf:/mosquitto-no-auth.conf:ro
+
+  api:
+    build: .
+    command: ["python", "-m", "uvicorn", "mineops.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      MINEOPS_PROFILE: service
+      MINEOPS_DATABASE_URL: postgresql://mineops:mineops@postgres:5432/mineops
+      MINEOPS_DEMO_AUTOSTART: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  ingest:
+    build: .
+    command: ["python", "-m", "mineops.ingest"]
+    environment:
+      MINEOPS_PROFILE: service
+      MINEOPS_DATABASE_URL: postgresql://mineops:mineops@postgres:5432/mineops
+      MINEOPS_MQTT_HOST: mqtt
+      MINEOPS_MQTT_PORT: "1883"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mqtt:
+        condition: service_started
+    restart: on-failure
+
+  simulator:
+    build: .
+    command: ["python", "-m", "mineops.simulator", "--transport", "mqtt"]
+    environment:
+      MINEOPS_MQTT_HOST: mqtt
+      MINEOPS_MQTT_PORT: "1883"
+      MINEOPS_DEVICE_COUNT: "10"
+      MINEOPS_PUBLISH_INTERVAL_SECONDS: "1"
+    depends_on:
+      mqtt:
+        condition: service_started
+    restart: on-failure
+
+volumes:
+  postgres-data:
