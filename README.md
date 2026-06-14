@@ -99,6 +99,17 @@ feature:
 See [AI-native scorecard](docs/AI_NATIVE_SCORECARD.md) and
 [ADR 0002](docs/adr/0002-evidence-grounded-operations-copilot.md).
 
+## Learn the project from zero
+
+Use the [Chinese step-by-step learning guide](docs/LEARNING_GUIDE.zh-CN.md)
+as the main study entry. It teaches the non-AI telemetry path first, then the
+AI tools, agent orchestration, evidence validation, approval workflow, and
+evaluations.
+
+The learning guide is for understanding the current code. The
+[roadmap](docs/ROADMAP.md) is for building future milestones after the current
+system is understood.
+
 ## Run tests
 
 ```bash
@@ -157,5 +168,6 @@ docs/                    roadmap, scorecard, and architecture decisions
 5. Add edge buffering, replay, and network-failure investigations.
 6. Deploy to Azure with OpenTelemetry, GitHub Actions, and Terraform.
 
-Work through [the learning roadmap](docs/ROADMAP.md) in small, measured
-increments. Resume claims should describe only completed and verified behavior.
+Start with the [step-by-step learning guide](docs/LEARNING_GUIDE.zh-CN.md),
+then use [the roadmap](docs/ROADMAP.md) for future milestones. Resume claims
+should describe only completed and verified behavior.
